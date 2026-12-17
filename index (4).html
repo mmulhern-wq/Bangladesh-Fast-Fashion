@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bangladesh: Garment Growth and Environmental Cost</title>
+<style>
+  :root {
+    --bg: #ffffff; --text: #1a1a1a; --text2: #666666; --muted: #878787;
+    --tile: #f3f3f1; --grid: #e7e7e7; --blue: #257de0; --blue-light: #b5d4f4; --orange: #f47230;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #191919; --text: #efefef; --text2: #9c9c9c; --muted: #878787;
+      --tile: #262626; --grid: #303030; --blue: #338ced; --blue-light: #2a4a6e; --orange: #e76624;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
+  main { max-width: 860px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+  h1 { font-size: 26px; font-weight: 500; margin: 0 0 4px; }
+  .lede { color: var(--text2); margin: 0 0 1.5rem; }
+  .sec { font-size: 17px; font-weight: 500; margin: 2rem 0 4px; }
+  .sub { font-size: 14px; color: var(--text2); margin: 0 0 10px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .kpi { background: var(--tile); border-radius: 8px; padding: 0.9rem 1.1rem; }
+  .kpi .l { font-size: 13px; color: var(--text2); }
+  .kpi .v { font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .kpi .t { font-size: 14px; line-height: 1.55; }
+  .water { border-left: 4px solid var(--blue); border-radius: 0; }
+  .air { border-left: 4px solid var(--orange); border-radius: 0; }
+  .chart { position: relative; height: 260px; }
+  .src { font-size: 12px; color: var(--muted); margin-top: 2rem; line-height: 1.6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bangladesh: garment growth and environmental cost</h1>
+  <p class="lede">How the ready-made garment industry has grown since 2000, and what it has meant for water and air.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">Garment exports, 2000 to 2025</div><div class="v">$4.4B → $39B</div></div>
+    <div class="kpi"><div class="l">Garment workers</div><div class="v">1.6M → 4M</div></div>
+    <div class="kpi"><div class="l">Untreated textile wastewater</div><div class="v">~203B L/yr</div></div>
+    <div class="kpi"><div class="l">Air pollution vs WHO limit</div><div class="v">13–16×</div></div>
+  </div>
+
+  <div class="sec">1. Number of garment factories (BGMEA members, approx.)</div>
+  <p class="sub">Peaked in 2013. After the Rana Plaza collapse, unsafe factories closed and production consolidated into fewer, larger plants.</p>
+  <div class="chart"><canvas id="c1" role="img" aria-label="Column chart of garment factories in Bangladesh: 3,200 in 2000 rising to 5,876 in 2013, then about 4,300 to 4,600 after."></canvas></div>
+
+  <div class="sec">2. Ready-made garment exports (US$ billions, fiscal year)</div>
+  <p class="sub">Export value kept climbing even as factory numbers fell. Bangladesh became the world's #2 garment exporter after China.</p>
+  <div class="chart"><canvas id="c2" role="img" aria-label="Line chart of Bangladesh garment exports rising from 4.35 billion dollars in 2000 to about 47 billion in 2023, then 36 to 39 billion in 2024 and 2025."></canvas></div>
+
+  <div class="sec">3. Environmental cost</div>
+  <div class="kpis">
+    <div class="kpi water"><div class="l">Water</div><div class="t">About 120 L of water to dye and wash 1 kg of fabric. The Buriganga, Turag, Shitalakshya and Tongi rivers are rated "seriously contaminated", and pollution near Gazipur factories measured 10× permitted levels.</div></div>
+    <div class="kpi air"><div class="l">Air</div><div class="t">Bangladesh has ranked #1 or #2 most polluted country every year since 2018. Industrial belts (Dhaka, Gazipur, Narayanganj) are the worst areas. Brick kilns and traffic are also major sources.</div></div>
+  </div>
+  <p class="sub" style="margin-top:14px">Dhaka annual average PM2.5 (µg/m³) vs WHO guideline of 5</p>
+  <div class="chart" style="height:230px"><canvas id="c3" role="img" aria-label="Column chart of Dhaka's annual PM2.5: 97 in 2018, 83 in 2019, 77 in 2020, 78 in 2021, 80 in 2023, 78 in 2024, all far above the WHO guideline of 5."></canvas></div>
+
+  <p class="src">Sources: BGMEA; Bangladesh Export Promotion Bureau; BUET study via The Daily Star (wastewater); ESDO via Scroll.in (rivers); IQAir World Air Quality Reports; AQLI 2025. Factory counts are BGMEA membership and approximate. FY2024 exports reflect a downward government data revision.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const css = getComputedStyle(document.documentElement);
+  const v = n => css.getPropertyValue(n).trim();
+  const tick = v('--text2'), grid = v('--grid'), blue = v('--blue'), blueLight = v('--blue-light'), orange = v('--orange');
+
+  const base = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: tick, autoSkip: false } },
+      y: { beginAtZero: true, grid: { color: grid }, border: { display: false }, ticks: { color: tick } }
+    }
+  };
+
+  const fYears = ['2000','2005','2010','2012','2013','2016','2019','2025'];
+  new Chart(document.getElementById('c1'), {
+    type: 'bar',
+    data: { labels: fYears, datasets: [{
+      data: [3200,4107,4825,5400,5876,4296,4621,4500],
+      backgroundColor: fYears.map(y => y === '2013' ? blue : blueLight),
+      borderRadius: { topLeft: 4, topRight: 4 }, maxBarThickness: 28
+    }]},
+    options: { ...base, plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: c => c.raw.toLocaleString() + ' factories' + (c.label === '2013' ? ' (Rana Plaza year)' : '')
+    }}}}
+  });
+
+  new Chart(document.getElementById('c2'), {
+    type: 'line',
+    data: { labels: ['2000','2005','2010','2013','2015','2019','2020','2022','2023','2024','2025'], datasets: [{
+      data: [4.35,6.42,12.5,21.5,25.5,34.1,28.0,42.6,47.0,36.2,39.4],
+      borderColor: blue, backgroundColor: blue + '1a', fill: true, borderWidth: 2,
+      tension: 0.25, pointRadius: 4, pointBackgroundColor: blue
+    }]},
+    options: { ...base,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { callbacks: {
+        label: c => '$' + c.raw.toFixed(1) + 'B' + (c.label === '2020' ? ' (COVID)' : '')
+      }}},
+      scales: { ...base.scales, y: { ...base.scales.y, ticks: { color: tick, callback: val => '$' + val + 'B' } } }
+    }
+  });
+
+  const whoLine = { id: 'who', afterDatasetsDraw(ch) {
+    const y = ch.scales.y.getPixelForValue(5), a = ch.chartArea, ctx = ch.ctx;
+    ctx.save(); ctx.setLineDash([6,4]); ctx.strokeStyle = tick; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(a.left, y); ctx.lineTo(a.right, y); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = tick; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('WHO guideline: 5', a.right, y - 6); ctx.restore();
+  }};
+  new Chart(document.getElementById('c3'), {
+    type: 'bar',
+    data: { labels: ['2018','2019','2020','2021','2023','2024'], datasets: [{
+      data: [97.1,83.3,77.1,78.1,80.2,78],
+      backgroundColor: orange, borderRadius: { topLeft: 4, topRight: 4 }, maxBarThickness: 28
+    }]},
+    options: { ...base, plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: c => c.raw + ' µg/m³ (' + Math.round(c.raw / 5) + '× WHO limit)'
+    }}}},
+    plugins: [whoLine]
+  });
+</script>
+</body>
+</html>
